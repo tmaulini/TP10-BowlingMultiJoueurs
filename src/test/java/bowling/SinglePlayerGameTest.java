@@ -2,7 +2,10 @@ package bowling;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,6 +26,7 @@ class SinglePlayerGameTest {
 		lancerPlusieurs(20, 0);
 		assertEquals(0, partie.score());
 		assertTrue(partie.estTerminee());
+		assertEquals(0, partie.numeroProchainLancer());
 	}
 
 	@Test
@@ -78,6 +82,66 @@ class SinglePlayerGameTest {
 		lancerPlusieurs(3, 10); // 30 points au dernier tour
 		assertTrue(partie.estTerminee());
 		assertEquals(84, partie.score());
+	}
+
+	@Test
+	void testLancerInvalide() {
+		assertThrows(IllegalArgumentException.class, () -> partie.enregistreLancer(-1));
+		assertThrows(IllegalArgumentException.class, () -> partie.enregistreLancer(11));
+
+		partie.enregistreLancer(6);
+		assertThrows(IllegalArgumentException.class, () -> partie.enregistreLancer(5));
+	}
+
+	@Test
+	void testTourDejaTermine() {
+		Tour tour = new Tour(1, new Tour());
+		tour.enregistreLancer(3);
+		tour.enregistreLancer(4);
+		assertThrows(IllegalStateException.class, () -> tour.enregistreLancer(0));
+	}
+
+	@Test
+	void testConstructeurTourInvalide() {
+		Tour suivant = new Tour();
+		assertThrows(IllegalArgumentException.class, () -> new Tour(0, suivant));
+		assertThrows(IllegalArgumentException.class, () -> new Tour(10, suivant));
+		assertThrows(IllegalArgumentException.class, () -> new Tour(1, null));
+	}
+
+	@Test
+	void testTourToString() {
+		Tour tour = new Tour();
+		assertNotNull(tour.toString());
+	}
+
+	@Test
+	void testDernierTourToString() {
+		DernierTour dernierTour = new DernierTour();
+		assertNotNull(dernierTour.toString());
+	}
+
+	@Test
+	void testDernierTourLancerInvalideEtTropDeLancers() {
+		DernierTour dernierTour = new DernierTour();
+		assertThrows(IllegalArgumentException.class, () -> dernierTour.enregistreLancer(-1));
+
+		dernierTour.enregistreLancer(10);
+		dernierTour.enregistreLancer(10);
+		dernierTour.enregistreLancer(10);
+		assertThrows(IllegalStateException.class, () -> dernierTour.enregistreLancer(0));
+	}
+
+	@Test
+	void testSpareAuDernierTour() {
+		DernierTour dernierTour = new DernierTour();
+		dernierTour.enregistreLancer(7);
+		assertFalse(dernierTour.estTermine());
+		dernierTour.enregistreLancer(3); // Spare au 10e tour : 3e boule autorisée
+		assertFalse(dernierTour.estTermine());
+		dernierTour.enregistreLancer(5);
+		assertTrue(dernierTour.estTermine());
+		assertEquals(15, dernierTour.scoreCumule());
 	}
 
 	// Quelques methodes utilitaires pour faciliter l'écriture des tests

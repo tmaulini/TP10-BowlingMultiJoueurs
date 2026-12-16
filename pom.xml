@@ -8,7 +8,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 	    <!-- La version de Java utilisée pour compiler le projet -->
-	    <maven.compiler.release>21</maven.compiler.release>
+	    <maven.compiler.release>25</maven.compiler.release>
 	    <!-- Versions des dépendances -->
 	    <junit.jupiter.version>5.10.2</junit.jupiter.version>
 	    <surefire.version>3.5.1</surefire.version>
